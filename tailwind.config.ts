@@ -16,6 +16,7 @@ const config: Config = {
         foreground: "rgb(var(--foreground) / <alpha-value>)",
         muted: "rgb(var(--muted) / <alpha-value>)",
         card: "rgb(var(--card) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
         border: "rgb(var(--border) / <alpha-value>)",
         accent: "rgb(var(--accent) / <alpha-value>)"
       },

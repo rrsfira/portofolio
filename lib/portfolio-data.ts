@@ -23,14 +23,14 @@ export const portfolioFolders = [
   {
     slug: "certificates" as const,
     label: "Certificates",
-    count: "4+",
+    count: "5+",
     accent: "#9ab8ff",
-    documents: ["/Website Development.pdf", "/UI-UX RESEARCH AND DESIGN.pdf", "/bnsp.pdf", "/CV Shafira TERBARU 2026.pdf"],
+    documents: ["/semnas.pdf", "/toefl.pdf", "/bnsp.pdf", "/bpbd.pdf"],
   },
   {
     slug: "trainings" as const,
     label: "Trainings",
-    count: "2+",
+    count: "3+",
     accent: "#a6b8ff",
     documents: ["/Website Development.pdf", "/UI-UX RESEARCH AND DESIGN.pdf", "/afl.pdf"],
   },

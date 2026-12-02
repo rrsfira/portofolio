@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -73,14 +72,20 @@ export function Skills() {
       id="skills"
       className="section-shell skills-section py-16 sm:py-20 lg:py-24"
     >
-      <SectionTitle eyebrow="Skills" title="My Stack" />
+      <SectionTitle
+        eyebrow="Skills"
+        title="My Stack"
+        copy="One face at a time — explore the technologies I use to design, build, and ship digital products."
+        align="center"
+      />
 
       <div className="skill-rubiks-section">
-        <p className="skill-rubiks__hint">
-          One face at a time skill more to explore and always room to grow.
-        </p>
+        <div className="skill-rubiks__stage glass relative overflow-hidden rounded-3xl p-4 sm:p-6">
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/12 blur-3xl"
+            aria-hidden="true"
+          />
 
-        <div className="skill-rubiks__stage">
           <SkillRubiksCube
             selectedIndex={selectedIndex}
             onSelect={handleSelect}
@@ -97,16 +102,16 @@ export function Skills() {
                       "--detail-accent": selectedSkill.accent,
                     } as React.CSSProperties
                   }
-                  initial={{ y: 12, scale: 0.98 }}
-                  animate={{ y: 0, scale: 1 }}
-                  exit={{ y: 6, scale: 0.99 }}
+                  initial={{ opacity: 0, y: 14, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   aria-live="polite"
                 >
                   <div className="skill-detail__icon">
                     {(() => {
                       const Icon = selectedSkill.icon;
-                      return <Icon size={30} aria-hidden="true" />;
+                      return <Icon size={28} aria-hidden="true" />;
                     })()}
                   </div>
 
@@ -139,11 +144,45 @@ export function Skills() {
               )}
             </AnimatePresence>
           </div>
-        </div>
 
-        <div className="skill-rubiks__status" aria-hidden="true">
-          <span className="skill-rubiks__status-dot" />
-          <span>Drag To Rotate · Click For Info</span>
+          <div className="skill-rubiks__status" aria-hidden="true">
+            <span className="skill-rubiks__status-dot" />
+            <span>Drag To Rotate · Click Tile or Tag For Info</span>
+          </div>
+
+          {/* Quick-select interactive skill pills */}
+          <div
+            className="mt-5 flex flex-wrap items-center justify-center gap-2"
+            role="list"
+            aria-label="Technology list"
+          >
+            {skills.map((skill, index) => {
+              const Icon = skill.icon;
+              const isSelected = selectedIndex === index;
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onClick={() => handleSelect(index)}
+                  aria-pressed={isSelected}
+                  className={`focus-ring inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                    isSelected
+                      ? "border-accent bg-accent text-slate-950 shadow-[0_0_20px_rgb(var(--accent)/0.35)] font-semibold"
+                      : "border-border/12 bg-surface/[0.05] text-muted hover:border-accent/45 hover:text-foreground"
+                  }`}
+                >
+                  <Icon
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{
+                      color: isSelected ? "#020617" : skill.accent,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span>{skill.name}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

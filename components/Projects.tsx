@@ -6,7 +6,7 @@ export function Projects() {
   return (
     <section id="projects" className="portfolio-page portfolio-page-embedded">
       <div className="portfolio-content">
-        <FolderGallery />
+        <FolderGallery embedded />
       </div>
     </section>
   );
