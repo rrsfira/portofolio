@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Html, OrbitControls, RoundedBox } from "@react-three/drei";
-import type { Group } from "three";
+import { MathUtils, type Group } from "three";
 import { skills } from "@/lib/data";
 
 const CUBELET_SIZE = 0.96;
@@ -27,22 +27,19 @@ type FaceAssignment = {
   column: number;
 };
 
-const assignments: FaceAssignment[] = [
-  ...skills.slice(0, 9).map((skill, index) => ({
+const faces: Face[] = ["front", "right", "top"];
+
+const assignments: FaceAssignment[] = skills.slice(0, 27).map((skill, index) => {
+  const faceIndex = Math.floor(index / 9);
+  const localIndex = index % 9;
+  return {
     skill,
     index,
-    face: "front" as const,
-    row: Math.floor(index / 3),
-    column: index % 3,
-  })),
-  ...skills.slice(9, 12).map((skill, index) => ({
-    skill,
-    index: index + 9,
-    face: "right" as const,
-    row: index,
-    column: 1,
-  })),
-];
+    face: faces[faceIndex],
+    row: Math.floor(localIndex / 3),
+    column: localIndex % 3,
+  };
+});
 
 const faceColors = ["#08b8d3", "#1f65e8", "#13a85d", "#f0bf18", "#ef332b"];
 
@@ -97,14 +94,24 @@ function SkillTile({
     assignment.column,
   );
   const pointerDown = useRef<{ x: number; y: number } | null>(null);
-  const groupRef = useRef<Group>(null);
+  const popRef = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
 
   const accent = assignment.skill.accent || faceColors[assignment.index % faceColors.length];
 
+  useFrame((_, delta) => {
+    if (!popRef.current) return;
+    const targetZ = selected ? 0.14 : hovered ? 0.08 : 0;
+    const targetScale = selected ? 1.07 : hovered ? 1.04 : 1;
+    const step = 1 - Math.exp(-12 * delta);
+
+    popRef.current.position.z = MathUtils.lerp(popRef.current.position.z, targetZ, step);
+    const nextScale = MathUtils.lerp(popRef.current.scale.x, targetScale, step);
+    popRef.current.scale.setScalar(nextScale);
+  });
+
   return (
     <group
-      ref={groupRef}
       position={position}
       rotation={rotation}
       onPointerDown={(event) => {
@@ -129,56 +136,64 @@ function SkillTile({
         if (moved < 8) onSelect(assignment.index);
       }}
     >
-      <RoundedBox
-        args={[CUBELET_SIZE, CUBELET_SIZE, 0.11]}
-        radius={0.1}
-        smoothness={5}
-        position={[0, 0, 0.03]}
-        castShadow
-        receiveShadow
-      >
-        <meshPhysicalMaterial
-          color={accent}
-          roughness={0.2}
-          metalness={0.02}
-          clearcoat={0.85}
-          clearcoatRoughness={0.16}
-          emissive={accent}
-          emissiveIntensity={selected ? 0.1 : hovered ? 0.025 : 0}
-        />
-      </RoundedBox>
+      <group ref={popRef}>
+        <RoundedBox
+          args={[CUBELET_SIZE, CUBELET_SIZE, 0.11]}
+          radius={0.1}
+          smoothness={5}
+          position={[0, 0, 0.03]}
+          castShadow
+          receiveShadow
+        >
+          <meshPhysicalMaterial
+            color={accent}
+            roughness={0.2}
+            metalness={0.02}
+            clearcoat={0.85}
+            clearcoatRoughness={0.16}
+            emissive={accent}
+            emissiveIntensity={selected ? 0.22 : hovered ? 0.09 : 0}
+          />
+        </RoundedBox>
 
-      <Html
-        position={[0, 0, 0.085]}
-        center
-        occlude
-        style={{
-          width: "32px",
-          height: "32px",
-          display: "grid",
-          placeItems: "center",
-          pointerEvents: "none",
-          userSelect: "none",
-        }}
-      >
-        <Icon
-          aria-hidden="true"
-          size={27}
-          color="#fff"
-          strokeWidth={1.8}
+        <Html
+          position={[0, 0, 0.085]}
+          center
+          occlude
           style={{
-            display: "block",
-            width: "27px",
-            height: "27px",
-            filter: "drop-shadow(0 1px 2px rgba(0,0,0,.4))",
+            width: "32px",
+            height: "32px",
+            display: "grid",
+            placeItems: "center",
+            pointerEvents: "none",
+            userSelect: "none",
           }}
-        />
-      </Html>
+        >
+          <Icon
+            aria-hidden="true"
+            size={27}
+            color="#fff"
+            strokeWidth={1.8}
+            style={{
+              display: "block",
+              width: "27px",
+              height: "27px",
+              filter: "drop-shadow(0 1px 2px rgba(0,0,0,.4))",
+            }}
+          />
+        </Html>
+      </group>
     </group>
   );
 }
 
-function CubeModel({ selectedIndex, onSelect }: Props) {
+function CubeModel({
+  selectedIndex,
+  onSelect,
+  isDragging,
+  isHovered,
+}: Props & { isDragging: boolean; isHovered: boolean }) {
+  const groupRef = useRef<Group>(null);
   const cubelets = useMemo(() => {
     const values: [number, number, number][] = [];
     for (let x = -1; x <= 1; x += 1) {
@@ -191,8 +206,24 @@ function CubeModel({ selectedIndex, onSelect }: Props) {
     return values;
   }, []);
 
+  useFrame((state, delta) => {
+    if (!groupRef.current) return;
+    const t = state.clock.elapsedTime;
+    const targetY = Math.sin(t * 1.45) * 0.085;
+    groupRef.current.position.y = MathUtils.lerp(
+      groupRef.current.position.y,
+      targetY,
+      1 - Math.exp(-6 * delta)
+    );
+
+    if (!isDragging && !isHovered && selectedIndex === null) {
+      groupRef.current.rotation.y += delta * 0.18;
+      groupRef.current.rotation.x = 0.08 + Math.sin(t * 0.7) * 0.04;
+    }
+  });
+
   return (
-    <group rotation={[0.08, -0.22, -0.04]}>
+    <group ref={groupRef} rotation={[0.08, -0.22, -0.04]}>
       {cubelets.map(([x, y, z], index) => (
         <RoundedBox
           key={`cubelet-${index}`}
@@ -225,7 +256,13 @@ function CubeModel({ selectedIndex, onSelect }: Props) {
   );
 }
 
-function Scene({ selectedIndex, onSelect }: Props) {
+function Scene({
+  selectedIndex,
+  onSelect,
+  isHovered,
+}: Props & { isHovered: boolean }) {
+  const [isDragging, setIsDragging] = useState(false);
+
   return (
     <>
       <ambientLight intensity={0.48} />
@@ -246,12 +283,17 @@ function Scene({ selectedIndex, onSelect }: Props) {
       <pointLight position={[-4, 2, 3]} intensity={8} distance={9} color="#258bff" />
       <pointLight position={[4, 2, -2]} intensity={7} distance={8} color="#ff6d38" />
 
-      <CubeModel selectedIndex={selectedIndex} onSelect={onSelect} />
+      <CubeModel
+        selectedIndex={selectedIndex}
+        onSelect={onSelect}
+        isDragging={isDragging}
+        isHovered={isHovered}
+      />
 
       <ContactShadows
-        position={[0, -1.7, 0]}
+        position={[0, -1.75, 0]}
         scale={5.5}
-        opacity={0.52}
+        opacity={0.5}
         blur={2.4}
         far={3.5}
         resolution={256}
@@ -262,27 +304,33 @@ function Scene({ selectedIndex, onSelect }: Props) {
         makeDefault
         enablePan={false}
         enableZoom={false}
-        minDistance={5}
-        maxDistance={8}
+        minDistance={6}
+        maxDistance={10}
         dampingFactor={0.08}
         enableDamping
-        rotateSpeed={0.7}
+        rotateSpeed={0.75}
+        onStart={() => setIsDragging(true)}
+        onEnd={() => setIsDragging(false)}
       />
     </>
   );
 }
 
 export function SkillRubiksCube(props: Props) {
+  const [isHovered, setIsHovered] = useState(false);
+
   return (
     <div
       className="skill-rubiks-cube"
       role="group"
       aria-label="Interactive 3D Rubik's cube of development skills"
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => setIsHovered(false)}
     >
       <Canvas
         shadows
         dpr={[1, 1.5]}
-        camera={{ position: [4.8, 4.2, 5.8], fov: 34, near: 0.1, far: 100 }}
+        camera={{ position: [4.92, 4.25, 5.85], fov: 37.5, near: 0.1, far: 100 }}
         gl={{
           antialias: true,
           alpha: true,
@@ -290,7 +338,7 @@ export function SkillRubiksCube(props: Props) {
         }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
-        <Scene {...props} />
+        <Scene {...props} isHovered={isHovered} />
       </Canvas>
       <div className="sr-only">
         {skills.map((skill, index) => (

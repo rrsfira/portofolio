@@ -42,30 +42,41 @@ export function ProfileCard() {
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
 
-  const tiltX = useSpring(useTransform(pointerY, [-1, 1], [7, -7]), {
+  // Pendulum swing rotation proportional to horizontal drag
+  const swingRotate = useSpring(
+    useTransform(dragX, [-260, 0, 260], [15, 0, -15]),
+    {
+      stiffness: 130,
+      damping: 13,
+      mass: 0.65,
+    }
+  );
+
+  const tiltX = useSpring(useTransform(pointerY, [-1, 1], [8, -8]), {
     stiffness: 180,
     damping: 24,
     mass: 0.55,
   });
 
-  const tiltY = useSpring(useTransform(pointerX, [-1, 1], [-9, 9]), {
+  const tiltY = useSpring(useTransform(pointerX, [-1, 1], [-10, 10]), {
     stiffness: 180,
     damping: 24,
     mass: 0.55,
   });
 
-  const shadowX = useTransform(pointerX, [-1, 1], [14, -14]);
-  const shadowY = useTransform(pointerY, [-1, 1], [24, 16]);
+  const shadowX = useTransform(pointerX, [-1, 1], [16, -16]);
+  const shadowY = useTransform(pointerY, [-1, 1], [26, 16]);
 
-  const highlightX = useTransform(pointerX, [-1, 1], [18, 82]);
-  const highlightY = useTransform(pointerY, [-1, 1], [18, 78]);
+  const highlightX = useTransform(pointerX, [-1, 1], [14, 86]);
+  const highlightY = useTransform(pointerY, [-1, 1], [14, 84]);
+  const foilAngle = useTransform(pointerX, [-1, 1], [105, 145]);
 
-  const imageX = useSpring(useTransform(pointerX, [-1, 1], [-5, 5]), {
+  const imageX = useSpring(useTransform(pointerX, [-1, 1], [-6, 6]), {
     stiffness: 110,
     damping: 18,
   });
 
-  const imageY = useSpring(useTransform(pointerY, [-1, 1], [-4, 4]), {
+  const imageY = useSpring(useTransform(pointerY, [-1, 1], [-5, 5]), {
     stiffness: 110,
     damping: 18,
   });
@@ -73,8 +84,16 @@ export function ProfileCard() {
   const highlight = useMotionTemplate`
     radial-gradient(
       circle at ${highlightX}% ${highlightY}%,
-      rgb(255 255 255 / 0.18),
-      transparent 36%
+      rgb(255 255 255 / 0.22),
+      rgb(var(--accent) / 0.08) 28%,
+      transparent 44%
+    ),
+    linear-gradient(
+      ${foilAngle}deg,
+      transparent 28%,
+      rgb(var(--accent) / 0.09) 48%,
+      rgb(255 255 255 / 0.14) 51%,
+      transparent 68%
     )
   `;
 
@@ -120,32 +139,32 @@ export function ProfileCard() {
   const rightEndY = useTransform(dragY, (value) => 166 + value);
 
   const leftStrapPath = useMotionTemplate`
-    M 114 -40
-    C 114 35, 117 90, ${leftMidX} ${leftMidY}
+    M 114 -260
+    C 114 -60, 117 90, ${leftMidX} ${leftMidY}
     C ${leftCurveX} ${leftCurveY},
       ${leftCurve2X} ${leftCurve2Y},
       ${leftEndX} ${leftEndY}
   `;
 
   const rightStrapPath = useMotionTemplate`
-    M 146 -40
-    C 146 35, 143 90, ${rightMidX} ${rightMidY}
+    M 146 -260
+    C 146 -60, 143 90, ${rightMidX} ${rightMidY}
     C ${rightCurveX} ${rightCurveY},
       ${rightCurve2X} ${rightCurve2Y},
       ${rightEndX} ${rightEndY}
   `;
 
   const leftHighlightPath = useMotionTemplate`
-    M 114 -40
-    C 114 35, 117 90, ${leftMidX} ${leftMidY}
+    M 114 -260
+    C 114 -60, 117 90, ${leftMidX} ${leftMidY}
     C ${leftCurveX} ${leftCurveY},
       ${leftCurve2X} ${leftCurve2Y},
       ${leftEndX} ${leftEndY}
   `;
 
   const rightHighlightPath = useMotionTemplate`
-    M 146 -40
-    C 146 35, 143 90, ${rightMidX} ${rightMidY}
+    M 146 -260
+    C 146 -60, 143 90, ${rightMidX} ${rightMidY}
     C ${rightCurveX} ${rightCurveY},
       ${rightCurve2X} ${rightCurve2Y},
       ${rightEndX} ${rightEndY}
@@ -169,7 +188,7 @@ export function ProfileCard() {
 
   return (
     <div
-      className="relative mx-auto h-[600px] w-full max-w-[330px] touch-none sm:h-[615px]"
+      className="relative mx-auto h-[590px] w-full max-w-[330px] touch-none sm:h-[595px]"
       data-cursor="card"
     >
       <div className="absolute left-1/2 top-0 w-[min(272px,76vw)] -translate-x-1/2">
@@ -284,6 +303,7 @@ export function ProfileCard() {
           style={{
             x: dragX,
             y: dragY,
+            rotateZ: prefersReducedMotion ? 0 : swingRotate,
             rotateX: prefersReducedMotion ? 0 : tiltX,
             rotateY: prefersReducedMotion ? 0 : tiltY,
             transformPerspective: 1100,
@@ -300,7 +320,7 @@ export function ProfileCard() {
           dragMomentum={false}
           dragPropagation={false}
           whileDrag={{
-            scale: 1.02,
+            scale: 1.03,
           }}
           onDragEnd={() => {
             animate(dragX, 0, {
@@ -320,6 +340,19 @@ export function ProfileCard() {
           onPointerLeave={resetPointer}
         >
           <motion.article
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotateZ: [-0.75, 0.75, -0.75],
+                    y: [0, -3.5, 0],
+                  }
+            }
+            transition={{
+              duration: 5.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
             className={`relative overflow-hidden rounded-[24px] border p-3.5 backdrop-blur-2xl ${cardShellClass}`}
             style={{
               boxShadow: cardShadow,
@@ -425,7 +458,7 @@ export function ProfileCard() {
                   href={driveFolderLink}
                   target="_blank"
                   rel="noreferrer"
-                  className={`block h-16 w-16 overflow-hidden rounded-xl border p-1.5 transition hover:scale-[1.04] hover:border-accent/60 ${qrFrameClass}`}
+                  className={`block h-16 w-16 overflow-hidden rounded-xl border p-1.5 transition hover:scale-[1.06] hover:border-accent/60 ${qrFrameClass}`}
                   aria-label="Open Google Drive folder"
                   title="Scan or click to open portfolio folder"
                 >

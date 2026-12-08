@@ -675,6 +675,8 @@ body::after {
 }
 
 .folder-card:hover .folder-front {
+  transform: rotateX(-10deg);
+  transform-origin: bottom center;
   border-color: rgb(var(--accent) / 0.42);
   box-shadow: inset 0 1px rgb(255 255 255 / 0.24), 0 28px 48px rgb(0 0 0 / 0.55), 0 0 32px rgb(var(--accent) / 0.14);
 }
@@ -1433,8 +1435,8 @@ body::after {
   position: relative;
   z-index: 0;
   width: 100%;
-  height: clamp(360px, 42vw, 520px);
-  overflow: hidden;
+  height: clamp(430px, 47vw, 570px);
+  overflow: visible;
   cursor: grab;
   touch-action: none;
 }
@@ -1571,7 +1573,7 @@ body::after {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   color: rgb(var(--muted));
   font-size: 0.68rem;
   font-weight: 600;
@@ -1591,7 +1593,7 @@ body::after {
 
 @media (max-width: 600px) {
   .skill-rubiks-cube {
-    height: 360px;
+    height: 395px;
   }
 
   .skill-rubiks__hint {

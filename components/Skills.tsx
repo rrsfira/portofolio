@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SectionTitle } from "@/components/SectionTitle";
 import { skills } from "@/lib/data";
 import { SkillRubiksCube } from "@/components/SkillRubiksCube";
@@ -21,6 +21,7 @@ const skillCategories: Record<string, string> = {
   Vite: "Build Tool",
   MySQL: "Database",
   PHP: "Backend Language",
+  Prisma: "Database ORM",
   Docker: "Container Platform",
 };
 
@@ -53,11 +54,14 @@ const skillDescriptions: Record<string, string> = {
     "Stores and queries structured data in a relational database.",
   PHP:
     "A server-side language for dynamic websites and web applications.",
+  Prisma:
+    "A next-generation ORM for type-safe database queries, schema modeling, and migrations.",
   Docker:
     "Packages applications and dependencies into portable containers.",
 };
 
 export function Skills() {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const selectedSkill =
@@ -79,10 +83,22 @@ export function Skills() {
         align="center"
       />
 
-      <div className="skill-rubiks-section">
-        <div className="skill-rubiks__stage glass relative overflow-hidden rounded-3xl p-4 sm:p-6">
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/12 blur-3xl"
+      <div className="skill-rubiks-section -mt-6 sm:-mt-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="skill-rubiks__stage relative"
+        >
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : { scale: [1, 1.15, 1], opacity: [0.55, 0.9, 0.55] }
+            }
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/14 blur-3xl"
             aria-hidden="true"
           />
 
@@ -102,18 +118,23 @@ export function Skills() {
                       "--detail-accent": selectedSkill.accent,
                     } as React.CSSProperties
                   }
-                  initial={{ opacity: 0, y: 14, scale: 0.97 }}
+                  initial={{ opacity: 0, y: 18, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
+                  exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
                   aria-live="polite"
                 >
-                  <div className="skill-detail__icon">
+                  <motion.div
+                    initial={{ rotate: -12, scale: 0.85 }}
+                    animate={{ rotate: 0, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                    className="skill-detail__icon"
+                  >
                     {(() => {
                       const Icon = selectedSkill.icon;
                       return <Icon size={28} aria-hidden="true" />;
                     })()}
-                  </div>
+                  </motion.div>
 
                   <div className="skill-detail__content">
                     <span className="skill-detail__eyebrow">
@@ -146,44 +167,10 @@ export function Skills() {
           </div>
 
           <div className="skill-rubiks__status" aria-hidden="true">
-            <span className="skill-rubiks__status-dot" />
-            <span>Drag To Rotate · Click Tile or Tag For Info</span>
+            <span className="skill-rubiks__status-dot animate-pulse" />
+            <span>Drag To Rotate · Click Tile For Info</span>
           </div>
-
-          {/* Quick-select interactive skill pills */}
-          <div
-            className="mt-5 flex flex-wrap items-center justify-center gap-2"
-            role="list"
-            aria-label="Technology list"
-          >
-            {skills.map((skill, index) => {
-              const Icon = skill.icon;
-              const isSelected = selectedIndex === index;
-              return (
-                <button
-                  key={skill.name}
-                  type="button"
-                  onClick={() => handleSelect(index)}
-                  aria-pressed={isSelected}
-                  className={`focus-ring inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-                    isSelected
-                      ? "border-accent bg-accent text-slate-950 shadow-[0_0_20px_rgb(var(--accent)/0.35)] font-semibold"
-                      : "border-border/12 bg-surface/[0.05] text-muted hover:border-accent/45 hover:text-foreground"
-                  }`}
-                >
-                  <Icon
-                    className="h-3.5 w-3.5 shrink-0"
-                    style={{
-                      color: isSelected ? "#020617" : skill.accent,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span>{skill.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

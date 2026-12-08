@@ -14,6 +14,7 @@ import {
   SiJavascript,
   SiMysql,
   SiPostman,
+  SiPrisma,
   SiTailwindcss,
   SiVite,
 } from "react-icons/si";
@@ -43,6 +44,7 @@ export const skills = [
   { name: "Vite", icon: SiVite, accent: "#646cff" },
   { name: "MySQL", icon: SiMysql, accent: "#4479a1" },
   { name: "PHP", icon: FaPhp, accent: "#777bb4" },
+  { name: "Prisma", icon: SiPrisma, accent: "#16a394" },
 ];
 
 export const projects = [

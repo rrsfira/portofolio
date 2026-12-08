@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Download, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ProfileCard } from "@/components/ProfileCard";
 import { profile } from "@/lib/data";
@@ -12,7 +12,31 @@ const skills = [
   "Data Analyst",
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 22 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
 export function Hero() {
+  const prefersReducedMotion = useReducedMotion();
   const [displayedSkill, setDisplayedSkill] = useState("");
   const [skillIndex, setSkillIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -60,36 +84,55 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="section-shell relative flex min-h-0 flex-col gap-6 pb-12 pt-24 sm:min-h-[calc(100vh-4rem)] sm:gap-10 sm:pb-14 lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:pt-28"
+      className="section-shell relative flex min-h-0 flex-col gap-6 pb-10 pt-20 sm:min-h-[calc(100vh-5rem)] sm:gap-8 sm:pb-12 lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:pt-20"
     >
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.75,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="order-2 max-w-2xl lg:order-1"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="order-2 max-w-2xl lg:order-1 lg:-mt-8"
       >
         {/* Status Badge */}
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/15 bg-surface/[0.06] px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgb(var(--accent)/0.8)]" />
+        <motion.div
+          variants={itemVariants}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+          className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/15 bg-surface/[0.06] px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgb(var(--accent)/0.8)]" />
+          </span>
           <span>{profile.location} · Open to selected work</span>
-        </div>
+        </motion.div>
 
         {/* Greeting */}
-        <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.34em] text-accent">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <motion.p
+          variants={itemVariants}
+          className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.34em] text-accent"
+        >
+          <motion.span
+            animate={prefersReducedMotion ? undefined : { rotate: [0, 14, -10, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          </motion.span>
           Hello, I&apos;m
-        </p>
+        </motion.p>
 
         {/* NAME */}
-        <h1 className="text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.25rem]">
+        <motion.h1
+          variants={itemVariants}
+          className="text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.25rem]"
+        >
           {profile.name}
-        </h1>
+        </motion.h1>
 
         {/* SKILL TYPEWRITER */}
-        <div className="mt-4 flex min-h-[2rem] items-center sm:mt-5 sm:min-h-[2.5rem]">
+        <motion.div
+          variants={itemVariants}
+          className="mt-4 flex min-h-[2rem] items-center sm:mt-5 sm:min-h-[2.5rem]"
+        >
           <p className="text-lg font-semibold leading-tight text-accent sm:text-2xl lg:text-3xl">
             {displayedSkill}
             <span
@@ -97,42 +140,67 @@ export function Hero() {
               aria-hidden="true"
             />
           </p>
-        </div>
+        </motion.div>
 
         {/* BIO */}
-        <p className="mt-5 max-w-xl text-sm leading-7 text-muted sm:mt-6 sm:text-base">
+        <motion.p
+          variants={itemVariants}
+          className="mt-5 max-w-xl text-sm leading-7 text-muted sm:mt-6 sm:text-base"
+        >
           {profile.bio}
-        </p>
+        </motion.p>
 
         {/* BUTTONS */}
-        <div className="mt-8 flex flex-wrap items-center gap-3.5">
-          <a
+        <motion.div
+          variants={itemVariants}
+          className="mt-8 flex flex-wrap items-center gap-3.5"
+        >
+          <motion.a
             href="#projects"
-            className="focus-ring group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_40px_rgb(var(--accent)/0.3)] transition hover:scale-[1.02] hover:brightness-105"
+            whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 360, damping: 22 }}
+            className="focus-ring group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_40px_rgb(var(--accent)/0.3)]"
           >
-            View Projects
-            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-          </a>
+            <span
+              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+              aria-hidden="true"
+            />
+            <span className="relative">View Projects</span>
+            <ArrowRight className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </motion.a>
 
-          <a
+          <motion.a
             href="/CV%20Shafira%20TERBARU%202026.pdf"
             download="CV Shafira TERBARU 2026.pdf"
-            className="focus-ring glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-foreground transition hover:border-accent/55 hover:text-accent"
+            whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 360, damping: 22 }}
+            className="focus-ring glass group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-accent/55 hover:text-accent"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
             Download Resume
-          </a>
-        </div>
+          </motion.a>
+        </motion.div>
       </motion.div>
 
       {/* PROFILE CARD */}
       <div className="relative order-1 flex justify-center lg:order-2 lg:-mt-16 lg:justify-end">
-        <div
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: [1, 1.12, 1],
+                  opacity: [0.55, 0.9, 0.55],
+                }
+          }
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-3xl"
           aria-hidden="true"
         />
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 24 }}
+          initial={{ opacity: 0, scale: 0.92, y: 26 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{
             type: "spring",

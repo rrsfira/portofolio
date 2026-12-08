@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { profile, socials } from "@/lib/data";
 
 export function Contact() {
+  const prefersReducedMotion = useReducedMotion();
   const [isLightTheme, setIsLightTheme] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -71,8 +72,14 @@ export function Contact() {
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent"
           aria-hidden="true"
         />
-        <div
-          className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl"
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { scale: [1, 1.15, 1], opacity: [0.5, 0.85, 0.5] }
+          }
+          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/12 blur-3xl"
           aria-hidden="true"
         />
 
@@ -106,30 +113,44 @@ export function Contact() {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
+              <motion.a
                 href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring group inline-flex items-center gap-2.5 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_40px_rgb(var(--accent)/0.28)] transition hover:scale-[1.02]"
+                whileHover={
+                  prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }
+                }
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                className="focus-ring group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-accent px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_40px_rgb(var(--accent)/0.28)]"
               >
-                <Mail className="h-4 w-4" />
-                Get in touch
-                <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
+                <span
+                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                  aria-hidden="true"
+                />
+                <Mail className="relative h-4 w-4" />
+                <span className="relative">Get in touch</span>
+                <ArrowUpRight className="relative h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </motion.a>
 
               {socials.map((social) => {
                 const Icon = social.icon;
                 return (
-                  <a
+                  <motion.a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition ${socialClass}`}
+                    whileHover={
+                      prefersReducedMotion ? undefined : { y: -2, scale: 1.04 }
+                    }
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                    className={`focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition-colors ${socialClass}`}
                   >
                     <Icon className="h-4 w-4" />
                     {social.label}
-                  </a>
+                  </motion.a>
                 );
               })}
             </div>
@@ -209,13 +230,22 @@ export function Contact() {
               />
             </div>
 
-            <button
+            <motion.button
               type="submit"
-              className="focus-ring group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_32px_rgb(var(--accent)/0.25)] transition hover:brightness-105 active:scale-[0.99]"
+              whileHover={
+                prefersReducedMotion ? undefined : { y: -2, scale: 1.015 }
+              }
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 360, damping: 22 }}
+              className="focus-ring group relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_32px_rgb(var(--accent)/0.25)]"
             >
-              Send Message
-              <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </button>
+              <span
+                className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                aria-hidden="true"
+              />
+              <span className="relative">Send Message</span>
+              <ArrowUpRight className="relative h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </motion.button>
           </form>
         </div>
       </motion.div>

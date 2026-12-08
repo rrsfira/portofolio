@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
 import { CustomCursor } from "@/components/CustomCursor";
@@ -17,6 +23,13 @@ export default function Home() {
   const [theme, setTheme] = useState(themes[0]);
   const [mode, setMode] = useState<"dark" | "light">("dark");
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const scrollScaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     document.documentElement.style.setProperty("--accent", theme.rgb);
@@ -42,6 +55,13 @@ export default function Home() {
 
   return (
     <main className="relative z-10 min-h-screen">
+      {/* Top scroll progress indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: scrollScaleX }}
+        className="fixed left-0 right-0 top-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-accent/60 via-accent to-white/80 shadow-[0_0_12px_rgb(var(--accent)/0.7)]"
+      />
+
       <div className="noise" aria-hidden="true" />
       <CustomCursor />
       <Navbar />
@@ -51,21 +71,30 @@ export default function Home() {
         mode={mode}
         onModeChange={setMode}
       />
-      {showScrollTop ? (
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className={`focus-ring fixed bottom-20 right-3 z-50 grid h-11 w-11 place-items-center rounded-full border shadow-2xl backdrop-blur-xl transition hover:-translate-y-1 sm:bottom-24 sm:right-5 ${
-            mode === "dark"
-              ? "border-white/10 bg-black/55 text-white hover:border-accent/50 hover:text-accent"
-              : "border-slate-200/80 bg-white/85 text-slate-800 hover:border-accent/50 hover:text-accent"
-          }`}
-          aria-label="Scroll to top"
-          title="Scroll to top"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
-      ) : null}
+
+      <AnimatePresence>
+        {showScrollTop ? (
+          <motion.button
+            type="button"
+            onClick={scrollToTop}
+            initial={{ opacity: 0, scale: 0.75, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.75, y: 12 }}
+            whileHover={{ y: -3, scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+            className={`focus-ring fixed bottom-20 right-3 z-50 grid h-11 w-11 place-items-center rounded-full border shadow-2xl backdrop-blur-xl transition-colors sm:bottom-24 sm:right-5 ${
+              mode === "dark"
+                ? "border-white/10 bg-black/55 text-white hover:border-accent/50 hover:text-accent"
+                : "border-slate-200/80 bg-white/85 text-slate-800 hover:border-accent/50 hover:text-accent"
+            }`}
+            aria-label="Scroll to top"
+            title="Scroll to top"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </motion.button>
+        ) : null}
+      </AnimatePresence>
 
       <Hero />
       <div className="section-divider" aria-hidden="true" />
